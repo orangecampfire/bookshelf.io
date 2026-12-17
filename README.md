@@ -12,11 +12,10 @@ An application for keeping track of books you have read in an easy to use, simpl
 - Add additional columns such as "review" and "rating"
 - Add import from CSV function to back up Goodreads and other book platform data
 
-## Installation
+## Installation (Windows only)
+Download the latest release and extract the ZIP file. Run the exe that is in the dist folder.
 
-
-
-## Build from Source
+## Build from Source (Linux, MacOs)
 
 - Download source files.
 

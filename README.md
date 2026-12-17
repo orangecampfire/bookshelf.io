@@ -17,9 +17,9 @@ Download the latest release and extract the ZIP file. Run the exe that is in the
 
 ## Build from Source (Linux, MacOs)
 
-- Download source files.
+- Download the latest release or each python file.
 
-- Install [PyInstaller](https://pyinstaller.org/en/stable/usage.html), then run: 
+- Install [PyInstaller](https://pyinstaller.org/en/stable/usage.html), then run the following command in the same directory: 
 
 `pyinstaller --onefile --windowed main.py`
 

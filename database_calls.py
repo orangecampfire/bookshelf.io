@@ -2,16 +2,9 @@ import sqlite3
 
 def add_book(title, author, status):
     
-
-    print("RUNNING ADD_BOOK FROM:", __file__)
-
     try: 
         connection = sqlite3.connect("books.db")
         cursor = connection.cursor()
-
-
-        print("INSERT ABOUT TO RUN")
-
         
         cursor.execute("""
         INSERT INTO bookshelf(title, author, status)
@@ -19,10 +12,6 @@ def add_book(title, author, status):
         """, (title, author, status))
 
         connection.commit()
-
-
-        print("INSERT SUCCESSFUL")
-
         connection.close()
 
     except sqlite3.Error as error:
@@ -39,6 +28,7 @@ def select_all():
     
     except sqlite3.Error as error:
         print("Database error:", error)
+        return []
 
 def delete_book(book_id):
     try:

@@ -1,6 +1,7 @@
 import sqlite3
 import database_calls as database_calls
 import gui as gui
+import customtkinter as ctk
 
 
 def connect():
@@ -19,7 +20,7 @@ def connect():
         
         cursor.execute("SELECT name FROM sqlite_master WHERE type='table'")
         print(cursor.fetchall())
-
+        
 
     except sqlite3.Error as error:
         print("Database error:", error)
@@ -31,4 +32,11 @@ def connect():
             print("Database connection closed")
 
 connect()
-print(database_calls.select_all())
+root = ctk.CTk()
+
+root.title("Bookshelf")
+root.geometry("1000x700")
+root.resizable(False, False)
+app = gui.Application(master=root)
+
+root.mainloop()

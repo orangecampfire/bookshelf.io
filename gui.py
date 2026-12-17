@@ -182,13 +182,3 @@ class Application(ctk.CTkFrame):
         self.home_frame.pack_forget()
         self.library_frame.pack_forget()
         self.add_book_frame.pack_forget()
-
-root = ctk.CTk()
-
-root.title("Bookshelf")
-root.geometry("1000x700")
-root.resizable(False, False)
-
-app = Application(master=root)
-
-root.mainloop()

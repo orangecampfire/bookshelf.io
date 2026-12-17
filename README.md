@@ -12,4 +12,16 @@ An application for keeping track of books you have read in an easy to use, simpl
 - Add additional columns such as "review" and "rating"
 - Add import from CSV function to back up Goodreads and other book platform data
 
+## Installation
 
+
+
+## Build from Source
+
+- Download source files.
+
+- Install [PyInstaller](https://pyinstaller.org/en/stable/usage.html), then run: 
+
+`pyinstaller --onefile --windowed main.py`
+
+This will make a single file build version for your specific OS without an I/O console

@@ -1,5 +1,6 @@
 # bookshelf.io
 An application for keeping track of books you have read in an easy to use, simple interface. 
+Built with Python, SQLite, and CustomTkinter.
 
 ## Current state:
 - Create book entries that include author, title, and reading status.

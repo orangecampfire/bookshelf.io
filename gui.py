@@ -1,5 +1,7 @@
 import customtkinter as ctk
+from tkinter import filedialog
 from tkinter import ttk
+import csv_handling
 import database_calls
 from database_calls import add_book
 from database_calls import select_all
@@ -59,10 +61,13 @@ class Application(ctk.CTkFrame):
             font=("Arial", 28, "bold")
         ).grid(row=0, column=0, columnspan=2, pady=(20,60))
 
+        ctk.CTkButton(self.library_frame, text="Import From CSV (unfinished)", command=self.import_csv).grid(row=0,column=0, sticky = "w")
+        ctk.CTkButton(self.library_frame, text="Export to CSV (unfinished)").grid(row=0,column=0, sticky = "sw")
+
         ctk.CTkButton(self.library_frame, text="Add Book", command=self.show_add_book
         ).grid(row=0, column=1, sticky="e")
 
-        ctk.CTkButton(self.library_frame, text="Delete Selection", command=self.delete_book
+        ctk.CTkButton(self.library_frame, text="Delete Selection", command=self.confirm_delete
         ).grid(row=3, column=1, sticky="e")
 
         ctk.CTkButton(
@@ -94,18 +99,11 @@ class Application(ctk.CTkFrame):
         self.add_book_frame.grid_columnconfigure(1, weight=1)
         self.add_book_frame.grid_rowconfigure(6, weight=1)
 
-    # Header
-        ctk.CTkLabel(
-        self.add_book_frame,
-        text="Add Book",
-        font=("Arial", 28, "bold")
+        ctk.CTkLabel(self.add_book_frame, text="Add Book", font=("Arial", 28, "bold")
     ).grid(row=0, column=0,columnspan=2,pady=(20, 60))
 
-    # Centered form container
         self.form_frame = ctk.CTkFrame(self.add_book_frame, fg_color="transparent")
         self.form_frame.grid(row=1, column=0, columnspan=2)
-
-    # Form rows
 
         ctk.CTkLabel(self.form_frame, text="Title").grid(row=0, column=0, padx=10, pady=10)
         self.title_entry = ctk.CTkEntry(self.form_frame, width=300)
@@ -117,8 +115,7 @@ class Application(ctk.CTkFrame):
 
         ctk.CTkLabel(self.form_frame,text="Status").grid(row=2,column=0,columnspan=2,pady=(10, 5))
         self.status_menu = ctk.CTkOptionMenu(
-        self.form_frame,
-        values=["Completed", "Reading", "Not Started"])
+        self.form_frame, values=["Completed", "Reading", "Not Started"])
         self.status_menu.grid(row=3, column=0, columnspan=2, pady=(0, 20))
 
 
@@ -153,6 +150,27 @@ class Application(ctk.CTkFrame):
 
         self.show_library()
 
+    def confirm_delete(self):
+        selected = self.book_table.selection()
+        print(self.book_table.selection())
+
+        if not selected:
+            return
+        
+        confirm_window = ctk.CTkToplevel(self)
+        confirm_window.geometry("300x200")
+        confirm_window.after(100, lambda: confirm_window.focus_force())
+
+
+         
+        values = self.book_table.item(selected[0])["values"]
+
+        title = values[1]
+
+        ctk.CTkLabel(confirm_window, text=f"Delete {title}?").pack(pady=20)
+        ctk.CTkButton(confirm_window, text="Yes", command=lambda: [self.delete_book(),confirm_window.destroy()]).pack()
+        ctk.CTkButton(confirm_window, text="No", command= confirm_window.destroy).pack()
+
 
     def delete_book(self):
         
@@ -182,3 +200,23 @@ class Application(ctk.CTkFrame):
         self.home_frame.pack_forget()
         self.library_frame.pack_forget()
         self.add_book_frame.pack_forget()
+    
+    def import_csv(self):
+
+        file_path = filedialog.askopenfilename(
+        title="Select CSV File",
+        filetypes=[("CSV Files", "*.csv")])
+
+        if not file_path:
+            return
+        
+        print(file_path)
+
+        books = csv_handling.import_gr_csv(file_path)
+        
+        for book in books:
+            database_calls.add_book(*book)
+            print(book)
+
+        self.refresh_books()
+

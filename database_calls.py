@@ -42,4 +42,3 @@ def delete_book(book_id):
             
     except sqlite3.Error as error:
             print("Database error:", error)
-

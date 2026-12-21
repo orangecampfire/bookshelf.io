@@ -10,8 +10,12 @@ Built with Python, SQLite, and CustomTkinter.
 - Added import from CSV function to back up Goodreads and other book platform data
 
 ## Planned additions: 
-- Add update function to modify existing entries
-- Add additional columns found in Goodreads csv such as "review" and "rating"
+- Export to CSV
+- Update function to modify existing entries
+- Add additional columns found in Goodreads csv such as "review" and "rating" to the database
+- Search functionality
+- Details popup
+- Sort columns
 
 ## Installation (Windows only)
 Download the latest release and extract the ZIP file. Run the exe that is in the dist folder.

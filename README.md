@@ -5,12 +5,12 @@ An application for keeping track of books you have read in an easy to use, simpl
 - Create book entries that include author, title, and reading status.
 - View entries in a table
 - Delete selected entries
+- Added confirmation before deletion
+- Added import from CSV function to back up Goodreads and other book platform data
 
 ## Planned additions: 
 - Add update function to modify existing entries
-- Add confirmation before deletion
-- Add additional columns such as "review" and "rating"
-- Add import from CSV function to back up Goodreads and other book platform data
+- Add additional columns found in Goodreads csv such as "review" and "rating"
 
 ## Installation (Windows only)
 Download the latest release and extract the ZIP file. Run the exe that is in the dist folder.

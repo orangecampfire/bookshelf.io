@@ -11,11 +11,10 @@ def connect():
 
         cursor = connection.cursor()
         cursor.execute("""CREATE TABLE IF NOT EXISTS bookshelf (
-        id INTEGER PRIMARY KEY,
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
         title TEXT,
         author TEXT,
-        status TEXT)
- """)        
+        status TEXT)""")        
         connection.commit()
         
         cursor.execute("SELECT name FROM sqlite_master WHERE type='table'")
@@ -35,7 +34,7 @@ connect()
 root = ctk.CTk()
 
 root.title("Bookshelf")
-root.geometry("1000x700")
+root.geometry("700x720")
 root.resizable(False, False)
 app = gui.Application(master=root)
 

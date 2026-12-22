@@ -2,7 +2,7 @@
 An application for keeping track of books you have read in an easy to use, simple interface. 
 Built with Python, SQLite, and CustomTkinter.
 
-## Current state:
+## Current state (v1.0.1):
 - Create book entries that include author, title, and reading status.
 - View entries in a table
 - Delete selected entries

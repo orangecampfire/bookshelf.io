@@ -21,7 +21,7 @@ Download the latest release and extract the ZIP file. Run the exe that is in the
 
 ## Build from Source (Linux, MacOs)
 
-- Download the latest release or each python file.
+- Clone the repository or download the source code
 
 - Install [PyInstaller](https://pyinstaller.org/en/stable/usage.html), then run the following command in the same directory: 
 

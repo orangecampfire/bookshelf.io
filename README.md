@@ -2,20 +2,19 @@
 An application for keeping track of books you have read in an easy to use, simple interface. 
 Built with Python, SQLite, and CustomTkinter.
 
-## Current state (v1.0.1):
+## Current features (v1.0.2):
 - Create book entries that include author, title, and reading status.
 - View entries in a table
 - Delete selected entries
-- Added confirmation before deletion
-- Added import from CSV function to back up Goodreads and other book platform data
+- Confirmation before deletion
+- Import from CSV function to back up Goodreads and other book platform data
+- Update function to modify existing entries
+- Sort by column
 
 ## Planned additions: 
 - Export to CSV
-- Update function to modify existing entries
 - Add additional columns found in Goodreads csv such as "review" and "rating" to the database
-- Search functionality
 - Details popup
-- Sort columns
 
 ## Installation (Windows only)
 Download the latest release and extract the ZIP file. Run the exe that is in the dist folder.

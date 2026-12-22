@@ -4,8 +4,6 @@ from tkinter import ttk
 import csv_handling
 import database_calls
 from database_calls import add_book
-from database_calls import select_all
-
 
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("blue")
@@ -20,6 +18,8 @@ class Application(ctk.CTkFrame):
 
         self.createWidgets()
         self.refresh_books()
+        self.editing_book_id = None
+        self.sort_reverse = {}
 
     def createWidgets(self):
 
@@ -28,6 +28,11 @@ class Application(ctk.CTkFrame):
         self.create_add_book_screen()
 
         self.show_home()
+        
+    def show_home(self):
+
+        self.hide_screens()
+        self.home_frame.pack(fill="both", expand=True)
 
     def create_home_screen(self):
 
@@ -52,26 +57,50 @@ class Application(ctk.CTkFrame):
 
         self.library_frame.grid_columnconfigure(0, weight=1)
         self.library_frame.grid_columnconfigure(1, weight=1)
-        self.library_frame.grid_rowconfigure(1, weight=1)
+        self.library_frame.grid_rowconfigure(3, weight=1)
 
-        
+        self.search_frame = ctk.CTkFrame(self.library_frame, fg_color="transparent")
+        self.search_frame.grid(row=2, column=0, columnspan=2)
+#$#######################################
+# Debug library_frame rows
+        # ctk.CTkLabel(self.library_frame, text="ROW 0").grid(row=0, column=0)
+        # ctk.CTkLabel(self.library_frame, text="ROW 1").grid(row=1, column=0)
+        # ctk.CTkLabel(self.library_frame, text="ROW 2").grid(row=2, column=0)
+        # ctk.CTkLabel(self.library_frame, text="ROW 3").grid(row=3, column=0)
+        # ctk.CTkLabel(self.library_frame, text="ROW 4").grid(row=4, column=0)
+
+############################################
+
+
+        ###### ROW 0 ######
         ctk.CTkLabel(
-            self.library_frame,
-            text="Library",
-            font=("Arial", 28, "bold")
+        self.library_frame, text="Library", font=("Arial", 28, "bold")
         ).grid(row=0, column=0, columnspan=2, pady=(20,60))
 
-        ctk.CTkButton(self.library_frame, text="Import From CSV (unfinished)", command=self.import_csv).grid(row=0,column=0, sticky = "w")
-        ctk.CTkButton(self.library_frame, text="Export to CSV (unfinished)").grid(row=0,column=0, sticky = "sw")
+        ###### ROW 1 ######
+        ctk.CTkButton(self.library_frame, text="Import From CSV", command=self.import_csv).grid(row=1,column=0,sticky="w")
+        
+        ctk.CTkButton(self.library_frame, text="Add Book", command=self.show_add_book).grid(row=1, column=1, sticky="e")
 
-        ctk.CTkButton(self.library_frame, text="Add Book", command=self.show_add_book
-        ).grid(row=0, column=1, sticky="e")
 
+        ###### ROW 2 ######
+        ctk.CTkButton(self.library_frame, text="Export to CSV").grid(row=2,column=0, pady = (10), sticky = "w")
+
+        ctk.CTkButton(self.library_frame, text="Edit Selection", command=self.edit_book
+        ).grid(row=2, column=1, sticky="e")
+
+        ###### ROW 3 ######
+        self.search_entry = ctk.CTkEntry(self.search_frame, width=150, placeholder_text="Search")
+        self.search_entry.grid(row=2, column=0)
+        self.search_entry.bind("<KeyRelease>", lambda event: self.search())
+        #ctk.CTkButton(self.search_frame, text="Go", command=self.search).grid(row=3, column=0, pady = 10)
+        ###### ROW 4 ######
+    
         ctk.CTkButton(self.library_frame, text="Delete Selection", command=self.confirm_delete
-        ).grid(row=3, column=1, sticky="e")
+        ).grid(row=4, column=1, sticky="e")
 
         ctk.CTkButton(
-        self.library_frame,text="Back to Home",command=self.show_home).grid(row=3,column=0, sticky="w")
+        self.library_frame,text="Back to Home",command=self.show_home).grid(row=4,column=0, sticky="w")
         
         style = ttk.Style()
         style.configure("Treeview", font=("Arial", 14), rowheight=25)
@@ -79,15 +108,28 @@ class Application(ctk.CTkFrame):
 
         self.book_table = ttk.Treeview(
         self.library_frame,
-        columns=("ID", "Title", "Author", "Status"),
-        show="headings")
-        self.book_table.heading("ID", text="ID")
-        self.book_table.heading("Title", text="Title")
-        self.book_table.heading("Author", text="Author")
-        self.book_table.heading("Status", text="Status")
-        self.book_table.grid(row=1,column=0,columnspan=2, sticky="nsew", padx=20, pady=20)
+        columns=("ID", "Title", "Author", "Status"), show="headings")
+        self.book_table.heading("ID", text="ID", anchor='w', command=lambda: self.sort_column("ID"))
+        self.book_table.heading("Title", text="Title", command=lambda: self.sort_column("Title"))
+        self.book_table.heading("Author", text="Author", command=lambda: self.sort_column("Author"))
+        self.book_table.heading("Status", text="Status", anchor="w", command=lambda: self.sort_column("Status"))
         
+        self.book_table.column("ID", width=60, anchor='w', stretch=False)
+        self.book_table.column("Title", width=500, stretch=False)
+        self.book_table.column("Author", width=250, stretch=False)
+        self.book_table.column("Status", anchor='w', stretch=False)
+
+
+        self.book_table.grid(row=3,column=0,columnspan=2, sticky="nsew", padx=20, pady=20)
+
     def show_library(self):
+
+        self.editing_book_id = None
+        self.add_book_title.configure(text="Add Book")
+        self.add_book_button.configure(text="Add Book")
+        self.title_entry.delete(0, "end")
+        self.author_entry.delete(0, "end")
+        self.status_menu.set("Completed")
 
         self.hide_screens()
         self.library_frame.pack(fill="both", expand=True, padx=20,pady=20)
@@ -99,13 +141,15 @@ class Application(ctk.CTkFrame):
         self.add_book_frame.grid_columnconfigure(1, weight=1)
         self.add_book_frame.grid_rowconfigure(6, weight=1)
 
-        ctk.CTkLabel(self.add_book_frame, text="Add Book", font=("Arial", 28, "bold")
-    ).grid(row=0, column=0,columnspan=2,pady=(20, 60))
+        self.add_book_title = ctk.CTkLabel(self.add_book_frame, text="Add Book", font=("Arial", 28, "bold"))
+        self.add_book_title.grid(row=0, column=0,columnspan=2,pady=(20, 60))
 
         self.form_frame = ctk.CTkFrame(self.add_book_frame, fg_color="transparent")
         self.form_frame.grid(row=1, column=0, columnspan=2)
 
-        ctk.CTkLabel(self.form_frame, text="Title").grid(row=0, column=0, padx=10, pady=10)
+        self.ab_title = ctk.CTkLabel(self.form_frame, text="Title")
+        self.ab_title.grid(row=0, column=0, padx=10, pady=10)
+
         self.title_entry = ctk.CTkEntry(self.form_frame, width=300)
         self.title_entry.grid(row=0, column=1, padx=10, pady=10)
 
@@ -118,20 +162,18 @@ class Application(ctk.CTkFrame):
         self.form_frame, values=["Completed", "Reading", "Not Started"])
         self.status_menu.grid(row=3, column=0, columnspan=2, pady=(0, 20))
 
+        self.add_book_button = ctk.CTkButton( self.add_book_frame, text="Add Book", command=self.save_book)
+        self.add_book_button.grid(row=2, column=0, columnspan=2, pady=(0,20))
 
-    # Add Book button
         ctk.CTkButton(
-        self.add_book_frame,
-        text="Add Book",
-        command=self.save_book).grid(row=2, column=0, columnspan=2, pady=(0,20))
-
-    # Back button
-        ctk.CTkButton(
-        self.add_book_frame,
-        text="Back to Library",
-        command=self.show_library).grid(row=6, column=0, sticky="sw", padx=20, pady=20)
+        self.add_book_frame, text="Back to Library", command=self.show_library
+        ).grid(row=6, column=0, sticky="sw", padx=20, pady=20)
 
     def show_add_book(self):
+            if self.editing_book_id is None:
+                self.add_book_title.configure(text="Add Book")
+                self.add_book_button.configure(text="Add Book")
+
             self.hide_screens()
             self.add_book_frame.pack(fill="both", expand=True, padx=20, pady=20)
 
@@ -140,8 +182,17 @@ class Application(ctk.CTkFrame):
         title = self.title_entry.get()
         author = self.author_entry.get()
         status = self.status_menu.get()
-        
-        add_book(title, author, status)
+
+        if self.editing_book_id is None:    
+            add_book(title, author, status)
+        else:
+            database_calls.update_book(
+                self.editing_book_id,
+                title,
+                author,
+                status)
+            
+            self.editing_book_id = None
 
         self.refresh_books()
 
@@ -161,8 +212,6 @@ class Application(ctk.CTkFrame):
         confirm_window.geometry("300x200")
         confirm_window.after(100, lambda: confirm_window.focus_force())
 
-
-         
         values = self.book_table.item(selected[0])["values"]
 
         title = values[1]
@@ -170,7 +219,6 @@ class Application(ctk.CTkFrame):
         ctk.CTkLabel(confirm_window, text=f"Delete {title}?").pack(pady=20)
         ctk.CTkButton(confirm_window, text="Yes", command=lambda: [self.delete_book(),confirm_window.destroy()]).pack()
         ctk.CTkButton(confirm_window, text="No", command= confirm_window.destroy).pack()
-
 
     def delete_book(self):
         
@@ -191,10 +239,6 @@ class Application(ctk.CTkFrame):
         for book in books:
             self.book_table.insert("", "end", values=book)
 
-    def show_home(self):
-
-        self.hide_screens()
-        self.home_frame.pack(fill="both", expand=True)
 
     def hide_screens(self):
         self.home_frame.pack_forget()
@@ -220,3 +264,57 @@ class Application(ctk.CTkFrame):
 
         self.refresh_books()
 
+    def edit_book(self):
+        selected = self.book_table.selection()
+
+        if not selected:
+            return
+        
+        self.add_book_title.configure(text="Edit Book")
+
+        self.add_book_button.configure(text="Save Changes")
+
+        values = self.book_table.item(selected[0])["values"]
+        self.editing_book_id = values[0]
+
+        self.title_entry.delete(0, "end")
+        self.title_entry.insert(0, values[1])
+
+        self.author_entry.delete(0, "end")
+        self.author_entry.insert(0, values[2])
+
+        self.status_menu.set(values[3])
+        self.show_add_book()
+
+    def sort_column(self, column):
+        data = []
+
+        for item in self.book_table.get_children():
+            if column == "ID":
+                value = int(self.book_table.set(item, column))
+            else:
+                value = self.book_table.set(item, column)
+            data.append((value, item))
+
+        reverse = self.sort_reverse.get(column, False)
+        data.sort(reverse=reverse)
+        self.sort_reverse[column] = not reverse
+
+        for index, (_, item) in enumerate(data):
+            self.book_table.move(item, "", index)
+
+    def search(self):
+
+        search_term = self.search_entry.get()
+
+        if search_term == "":
+            self.refresh_books()
+            return
+
+        books = database_calls.search_books(search_term)
+
+        for item in self.book_table.get_children():
+            self.book_table.delete(item)
+
+        for book in books:
+            self.book_table.insert("", "end", values=book)

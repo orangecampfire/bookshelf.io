@@ -29,3 +29,7 @@ Download the latest release and extract the ZIP file. Run the executable.
 `pyinstaller --onefile --windowed main.py`
 
 This will make a single file build version for your specific OS without an I/O console
+
+
+## Feedback
+If you have any suggestions or frustrations, please, let me know so I can make the app better.

@@ -22,7 +22,8 @@ Built with Python, SQLite, and CustomTkinter.
 
 ## Build from Source (Linux, MacOs)
 - Clone the repository or download the source code
-- Install [PyInstaller](https://pyinstaller.org/en/stable/usage.html), then run the following command in the same directory: 
+- Install [PyInstaller](https://pyinstaller.org/en/stable/usage.html)
+-Run the following command in the same directory: 
 `pyinstaller --onefile --windowed main.py`
 
 This will make a single file build version for your specific OS without an I/O console

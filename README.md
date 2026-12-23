@@ -26,7 +26,7 @@ Built with Python, SQLite, and CustomTkinter.
 -Run the following command in the same directory: 
 `pyinstaller --onefile --windowed main.py`
 
-This will make a single file build version for your specific OS without an I/O console
+This will make a single file build version for your specific OS without an I/O console. The executable will be in the folder "dist", more information can be found in the PyInstaller documentation (linked above).
 
 ### One Last Note 
 Bookshelf.io currently supports importing all Goodreads fields into the database. The main library view displays only essential information, while additional metadata can be viewed through the Details popup.

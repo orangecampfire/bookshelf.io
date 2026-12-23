@@ -4,7 +4,7 @@ from tkinter import ttk
 import csv_handling
 import database_calls
 from database_calls import add_book
-
+ 
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("blue")
 
@@ -84,7 +84,7 @@ class Application(ctk.CTkFrame):
 
 
         ###### ROW 2 ######
-        ctk.CTkButton(self.library_frame, text="Export to CSV").grid(row=2,column=0, pady = (10), sticky = "w")
+        ctk.CTkButton(self.library_frame, text="Export to CSV", state="disabled").grid(row=2,column=0, pady = (10), sticky = "w")
 
         ctk.CTkButton(self.library_frame, text="Edit Selection", command=self.edit_book
         ).grid(row=2, column=1, sticky="e")
@@ -98,6 +98,9 @@ class Application(ctk.CTkFrame):
     
         ctk.CTkButton(self.library_frame, text="Delete Selection", command=self.confirm_delete
         ).grid(row=4, column=1, sticky="e")
+
+        self.details_button = ctk.CTkButton(self.library_frame, text="Details", command=self.show_details,state="disabled")
+        self.details_button.grid(row=4, column=1, sticky="w")
 
         ctk.CTkButton(
         self.library_frame,text="Back to Home",command=self.show_home).grid(row=4,column=0, sticky="w")
@@ -121,6 +124,7 @@ class Application(ctk.CTkFrame):
 
 
         self.book_table.grid(row=3,column=0,columnspan=2, sticky="nsew", padx=20, pady=20)
+        self.book_table.bind("<<TreeviewSelect>>", self.enable_details_button)
 
     def show_library(self):
 
@@ -178,19 +182,41 @@ class Application(ctk.CTkFrame):
             self.add_book_frame.pack(fill="both", expand=True, padx=20, pady=20)
 
     def save_book(self):
-
+        
         title = self.title_entry.get()
         author = self.author_entry.get()
         status = self.status_menu.get()
 
+        book = {
+                "book_id": "",
+                "title": title,
+                "author": author,
+                "author_lf": "",
+                "additional_authors": "",
+                "status": status,
+                "isbn": "",
+                "isbn13": "",
+                "publisher": "",
+                "binding": "",
+                "pages": 0,
+                "year_published": 0,
+                "original_publication_year": 0,
+                "my_rating": 0,
+                "date_read": "",
+                "date_added": "",
+                "bookshelves": "",
+                "bookshelves_positions": "",
+                "exclusive_shelf": "",
+                "review": "",
+                "spoiler": "",
+                "private_notes": "",
+                "read_count": 0,
+                "owned_copies": 0}
+
         if self.editing_book_id is None:    
-            add_book(title, author, status)
+            add_book(book)
         else:
-            database_calls.update_book(
-                self.editing_book_id,
-                title,
-                author,
-                status)
+            database_calls.update_book(book)
             
             self.editing_book_id = None
 
@@ -259,8 +285,7 @@ class Application(ctk.CTkFrame):
         books = csv_handling.import_gr_csv(file_path)
         
         for book in books:
-            database_calls.add_book(*book)
-            print(book)
+            database_calls.add_book(book)
 
         self.refresh_books()
 
@@ -318,3 +343,47 @@ class Application(ctk.CTkFrame):
 
         for book in books:
             self.book_table.insert("", "end", values=book)
+
+    def enable_details_button(self, event):
+
+        selected = self.book_table.selection()
+
+        if selected:
+            self.details_button.configure(state="normal")
+        else:
+            self.details_button.configure(state="disabled")
+
+    def show_details(self):
+
+        selected = self.book_table.selection()
+
+        if not selected:
+            return
+
+        values = self.book_table.item(selected[0])["values"]
+        book_id = values[0]
+        book = database_calls.get_book(book_id)
+        details_window = ctk.CTkToplevel(self)
+        details_window.geometry("600x500")
+        details_window.after(
+            100, lambda: details_window.focus_force())
+
+        print(book)
+        print(type(book))
+
+        ctk.CTkLabel(details_window,text=f"Book Details", font=("Arial", 28)).pack()
+
+        ctk.CTkLabel(details_window,text=f"Title: {book['title']}").pack()
+        ctk.CTkLabel(details_window,text=f"Author: {book["author"]}").pack()
+        ctk.CTkLabel(details_window,text=f"Status: {book["status"]}").pack()
+        ctk.CTkLabel(details_window,text=f"Goodreads ID: {book["book_id"]}").pack()
+        ctk.CTkLabel(details_window,text=f"ISBN: {book["isbn"]}").pack()
+        ctk.CTkLabel(details_window,text=f"ISBN13: {book["isbn13"]}").pack()
+        ctk.CTkLabel(details_window,text=f"Publisher: {book["publisher"]}").pack()
+        ctk.CTkLabel(details_window,text=f"Year published: {book["year_published"]}").pack()
+        ctk.CTkLabel(details_window,text=f"Original year published: {book["original_publication_year"]}").pack()
+        ctk.CTkLabel(details_window,text=f"Date added: {book["date_added"]}").pack()
+        ctk.CTkLabel(details_window,text=f"Your rating: {book["my_rating"]}").pack()
+        ctk.CTkLabel(details_window,text=f"Review: {book["review"]}",wraplength=500,justify="left").pack()
+        ctk.CTkLabel(details_window,text=f"Spoiler: {book["spoiler"]}").pack()
+
